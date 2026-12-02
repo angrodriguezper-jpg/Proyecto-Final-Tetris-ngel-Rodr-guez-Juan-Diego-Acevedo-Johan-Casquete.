@@ -33,7 +33,7 @@ def limpiar_pantalla():
 
 
 def leer_tecla():
-    # kbhit() revisa si hundimos alguna tecla; si no hundimos nada devuelve vacio y el juego sigue
+    # kbhit() revisa si hundimos alguna tecla, si no hundimos nada devuelve vacio y el juego sigue
     if not msvcrt.kbhit():
         return ""
 
@@ -69,3 +69,52 @@ def leer_tecla():
         return "SALIR"
 
     return ""
+
+    
+    def crear_tablero():
+    # Arma la matriz de 20 filas por 10 columnas llena de ceros (tablero vacío)
+    tablero = []
+    for f in range(FILAS):
+        fila_nueva = []
+        for c in range(COLUMNAS):
+            fila_nueva.append(0)
+        tablero.append(fila_nueva)
+    return tablero
+
+
+def generar_pieza():
+    # Escoge un número al azar entre 0 y 6 para sacar una de las 7 fichas
+    indice = random.randint(0, len(PIEZAS) - 1)
+    plantilla = PIEZAS[indice]
+
+    # Hacemos una copia celda por celda para no dañar el molde original cuando la giremos
+    forma = []
+    for f in range(len(plantilla)):
+        fila_copia = []
+        for c in range(len(plantilla[f])):
+            fila_copia.append(plantilla[f][c])
+        forma.append(fila_copia)
+
+    # La ponemos centrada arriba del todo (fila 0)
+    pos_x = (COLUMNAS // 2) - (len(forma[0]) // 2)
+    pos_y = 0
+
+    # Devolvemos la ficha empacada en una lista: [su_matriz, columna_x, fila_y]
+    return [forma, pos_x, pos_y]
+
+
+def rotar_matriz(forma):
+    # Gira la matriz de la pieza 90 grados hacia la derecha usando dos ciclos anidados
+    filas_orig = len(forma)
+    cols_orig = len(forma[0])
+    nueva_matriz = []
+
+    # Lo que antes eran columnas ahora pasan a ser las nuevas filas
+    for c in range(cols_orig):
+        nueva_fila = []
+        # Recorremos de abajo hacia arriba para que quede girada en sentido horario
+        for f in range(filas_orig - 1, -1, -1):
+            nueva_fila.append(forma[f][c])
+        nueva_matriz.append(nueva_fila)
+
+    return nueva_matriz
