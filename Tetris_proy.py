@@ -152,3 +152,33 @@ def fijar_pieza(tablero, pieza):
                 tablero_x = pos_x + c
                 if 0 <= tablero_y < FILAS and 0 <= tablero_x < COLUMNAS:
                     tablero[tablero_y][tablero_x] = forma[f][c]
+
+                    
+def limpiar_filas_recursivo(tablero, fila, eliminadas):
+    # Función recursiva: va subiendo desde la fila 19 hasta la 0 revisando si alguna se llenó
+
+    # Caso base: si ya pasamos la fila 0 (llegamos a -1), terminamos y devolvemos cuántas borramos
+    if fila < 0:
+        return eliminadas
+
+    # Revisamos si a esta fila le falta algún bloque (si tiene algún 0)
+    fila_completa = True
+    for c in range(COLUMNAS):
+        if tablero[fila][c] == 0:
+            fila_completa = False
+
+    # Si no tenía ningún cero, la fila está llena
+    if fila_completa:
+        del tablero[fila]  # Borramos esa fila completa
+
+        # Creamos una fila nueva llena de ceros y la metemos arriba del todo (posición 0)
+        fila_vacia = []
+        for c in range(COLUMNAS):
+            fila_vacia.append(0)
+        tablero.insert(0, fila_vacia)
+
+        # Llamado recursivo: volvemos a revisar esta MISMA fila porque todo lo de arriba bajó un puesto
+        return limpiar_filas_recursivo(tablero, fila, eliminadas + 1)
+
+    # Llamado recursivo: si no estaba llena, pasamos a revisar la fila de más arriba
+    return limpiar_filas_recursivo(tablero, fila - 1, eliminadas)
