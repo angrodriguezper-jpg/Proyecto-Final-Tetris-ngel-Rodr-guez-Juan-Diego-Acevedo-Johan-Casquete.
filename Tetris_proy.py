@@ -71,8 +71,8 @@ def leer_tecla():
     return ""
 
     
-    def crear_tablero():
-    # Arma la matriz de 20 filas por 10 columnas llena de ceros (tablero vacío)
+def crear_tablero():
+# Arma la matriz de 20 filas por 10 columnas llena de ceros (tablero vacío)
     tablero = []
     for f in range(FILAS):
         fila_nueva = []
@@ -118,3 +118,37 @@ def rotar_matriz(forma):
         nueva_matriz.append(nueva_fila)
 
     return nueva_matriz
+
+def es_posicion_valida(tablero, forma, pos_x, pos_y):
+    # Revisa cada cuadrito de la pieza antes de moverla para ver si cabe ahí
+    for f in range(len(forma)):
+        for c in range(len(forma[f])):
+            # Solo nos importan los cuadritos que tienen bloque (los que no son 0)
+            if forma[f][c] != 0:
+                tablero_x = pos_x + c
+                tablero_y = pos_y + f
+
+                # Si se sale por los lados o toca el piso, no se puede mover
+                if tablero_x < 0 or tablero_x >= COLUMNAS or tablero_y >= FILAS:
+                    return False
+
+                # Si ya había otro bloque puesto en esa casilla, tampoco se puede mover
+                if tablero_y >= 0 and tablero[tablero_y][tablero_x] != 0:
+                    return False
+
+    return True
+
+
+def fijar_pieza(tablero, pieza):
+    # Cuando la pieza ya no puede bajar más, la dejamos pegada permanentemente en el tablero
+    forma = pieza[0]
+    pos_x = pieza[1]
+    pos_y = pieza[2]
+
+    for f in range(len(forma)):
+        for c in range(len(forma[f])):
+            if forma[f][c] != 0:
+                tablero_y = pos_y + f
+                tablero_x = pos_x + c
+                if 0 <= tablero_y < FILAS and 0 <= tablero_x < COLUMNAS:
+                    tablero[tablero_y][tablero_x] = forma[f][c]
