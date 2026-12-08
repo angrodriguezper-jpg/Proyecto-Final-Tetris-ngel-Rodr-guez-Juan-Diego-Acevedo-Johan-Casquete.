@@ -182,3 +182,67 @@ def limpiar_filas_recursivo(tablero, fila, eliminadas):
 
     # Llamado recursivo: si no estaba llena, pasamos a revisar la fila de más arriba
     return limpiar_filas_recursivo(tablero, fila - 1, eliminadas)
+
+
+def dibujar_juego(tablero, pieza, puntaje, lineas, nivel):
+    limpiar_pantalla()
+
+    # Hacemos una copia rápida del tablero para pintar encima la ficha que va cayendo
+    # sin que quede pegada todavía en el tablero real
+    vista = []
+    for f in range(FILAS):
+        fila_copia = []
+        for c in range(COLUMNAS):
+            fila_copia.append(tablero[f][c])
+        vista.append(fila_copia)
+
+    # Metemos la ficha actual dentro de esa copia visual
+    forma = pieza[0]
+    pos_x = pieza[1]
+    pos_y = pieza[2]
+    for f in range(len(forma)):
+        for c in range(len(forma[f])):
+            if forma[f][c] != 0:
+                vy = pos_y + f
+                vx = pos_x + c
+                if 0 <= vy < FILAS and 0 <= vx < COLUMNAS:
+                    vista[vy][vx] = forma[f][c]
+
+    # Techo del tablero
+    print("+" + "--" * COLUMNAS + "+   TETRIS CLI")
+
+    # Vamos imprimiendo fila por fila y al lado derecho ponemos el puntaje y los controles
+    for f in range(FILAS):
+        linea_tablero = ""
+        for c in range(COLUMNAS):
+            if vista[f][c] != 0:
+                linea_tablero = linea_tablero + "[]"  # Así se ve un bloque
+            else:
+                linea_tablero = linea_tablero + " ."  # Así se ve un espacio vacío
+
+        info = ""
+        if f == 1:
+            info = "   Puntaje : " + str(puntaje)
+        elif f == 2:
+            info = "   Lineas  : " + str(lineas)
+        elif f == 3:
+            info = "   Nivel   : " + str(nivel)
+        elif f == 5:
+            info = "   Controles:"
+        elif f == 6:
+            info = "   A / <- : Izquierda"
+        elif f == 7:
+            info = "   D / -> : Derecha"
+        elif f == 8:
+            info = "   S / v  : Bajar"
+        elif f == 9:
+            info = "   W / ^  : Rotar"
+        elif f == 10:
+            info = "   Espacio: Caida rapida"
+        elif f == 11:
+            info = "   Q      : Salir"
+
+        print("|" + linea_tablero + "|" + info)
+
+    # Piso del tablero
+    print("+" + "--" * COLUMNAS + "+")
