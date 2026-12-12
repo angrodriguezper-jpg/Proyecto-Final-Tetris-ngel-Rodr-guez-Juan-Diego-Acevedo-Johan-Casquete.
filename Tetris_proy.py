@@ -246,3 +246,34 @@ def dibujar_juego(tablero, pieza, puntaje, lineas, nivel):
 
     # Piso del tablero
     print("+" + "--" * COLUMNAS + "+")
+def ordenar_records(records):
+    # Método burbuja clásico para ordenar los puntajes de mayor a menor
+    n = len(records)
+    for i in range(n):
+        for j in range(0, n - i - 1):
+            # Si el puntaje actual es menor que el de abajo, los intercambiamos
+            if records[j][1] < records[j + 1][1]:
+                temporal = records[j]
+                records[j] = records[j + 1]
+                records[j + 1] = temporal
+    return records
+
+
+def cargar_records():
+    records = []
+
+    # Si es la primera vez que juegan y el .txt no existe todavía, devolvemos la lista vacía
+    if not os.path.exists(ARCHIVO_RECORDS):
+        return records
+
+    # Abrimos el archivo en modo lectura ("r") y sacamos cada nombre con su puntaje
+    with open(ARCHIVO_RECORDS, "r", encoding="utf-8") as archivo:
+        for linea in archivo:
+            linea_limpia = linea.strip()
+            if "," in linea_limpia:
+                partes = linea_limpia.split(",")
+                nombre = partes[0]
+                puntaje = int(partes[1])
+                records.append([nombre, puntaje])
+
+    return ordenar_records(records)
