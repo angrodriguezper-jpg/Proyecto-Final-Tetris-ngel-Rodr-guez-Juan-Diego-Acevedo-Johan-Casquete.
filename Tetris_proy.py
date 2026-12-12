@@ -277,3 +277,50 @@ def cargar_records():
                 records.append([nombre, puntaje])
 
     return ordenar_records(records)
+
+def guardar_record(nombre, puntaje):
+    # Le quitamos comas al nombre para no dañar la separación del archivo, y si lo dejan vacío ponemos "Jugador"
+    nombre_limpio = nombre.strip().replace(",", "")
+    if nombre_limpio == "":
+        nombre_limpio = "Jugador"
+
+    # Traemos los récords viejos, metemos el nuevo y volvemos a ordenar todo
+    records = cargar_records()
+    records.append([nombre_limpio, puntaje])
+    records = ordenar_records(records)
+
+    # Solo dejamos guardar el Top 10 para que el archivo no crezca infinito
+    limite = len(records)
+    if limite > 10:
+        limite = 10
+
+    # Abrimos en modo escritura ("w") y guardamos cada récord como "nombre,puntaje"
+    with open(ARCHIVO_RECORDS, "w", encoding="utf-8") as archivo:
+        for i in range(limite):
+            jugador = records[i][0]
+            puntos = records[i][1]
+            archivo.write(jugador + "," + str(puntos) + "\n")
+
+
+def mostrar_records():
+    limpiar_pantalla()
+    records = cargar_records()
+
+    print("==========================================")
+    print("       TABLA DE RECORDS - TETRIS CLI      ")
+    print("==========================================")
+
+    if len(records) == 0:
+        print("\n  Aun no hay puntuaciones registradas.\n")
+    else:
+        print("POS   JUGADOR                 PUNTAJE")
+        print("------------------------------------------")
+        for i in range(len(records)):
+            posicion = str(i + 1)
+            nombre = records[i][0]
+            puntos = str(records[i][1])
+            # ljust rellena con espacios para que las columnas queden derechitas
+            print(posicion.ljust(5) + nombre.ljust(24) + puntos)
+
+    print("==========================================")
+    input("\nPresiona ENTER para volver al menu...")
