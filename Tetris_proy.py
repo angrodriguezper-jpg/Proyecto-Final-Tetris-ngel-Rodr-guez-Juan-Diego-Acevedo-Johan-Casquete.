@@ -438,3 +438,33 @@ def jugar_partida():
     guardar_record(nombre_jugador, puntaje)
     print("Record guardado exitosamente!")
     time.sleep(1.5)
+
+def menu_principal():
+    # Bucle del menú inicial hasta que el jugador escoja salir
+    while True:
+        limpiar_pantalla()
+        print("==========================================")
+        print("                TETRIS CLI                ")
+        print("==========================================")
+        print("  1. Jugar partida")
+        print("  2. Ver records")
+        print("  3. Salir")
+        print("==========================================")
+
+        opcion = input("Selecciona una opcion (1-3): ").strip()
+
+        if opcion == "1":
+            jugar_partida()
+        elif opcion == "2":
+            mostrar_records()
+        elif opcion == "3":
+            limpiar_pantalla()
+            print("Gracias por jugar Tetris CLI. Hasta pronto!")
+            break
+        else:
+            print("Opcion no valida. Intenta de nuevo.")
+            time.sleep(1)
+
+
+# Arranca el programa
+menu_principal()
