@@ -324,3 +324,117 @@ def mostrar_records():
 
     print("==========================================")
     input("\nPresiona ENTER para volver al menu...")
+
+def jugar_partida():
+    tablero = crear_tablero()
+    pieza = generar_pieza()
+
+    puntaje = 0
+    total_lineas = 0
+    nivel = 1
+    velocidad_caida = 0.55     # Empieza bajando cada 0.55 segundos
+    ultimo_descenso = time.time()
+    juego_activo = True
+    hubo_cambio = True         # Sirve para repintar solo cuando pasa algo y evitar que titile la pantalla
+
+    while juego_activo:
+        if hubo_cambio:
+            dibujar_juego(tablero, pieza, puntaje, total_lineas, nivel)
+            hubo_cambio = False
+
+        # Revisamos qué tecla hundió el jugador
+        accion = leer_tecla()
+
+        if accion == "SALIR":
+            return
+
+        elif accion == "IZQUIERDA":
+            if es_posicion_valida(tablero, pieza[0], pieza[1] - 1, pieza[2]):
+                pieza[1] = pieza[1] - 1
+                hubo_cambio = True
+
+        elif accion == "DERECHA":
+            if es_posicion_valida(tablero, pieza[0], pieza[1] + 1, pieza[2]):
+                pieza[1] = pieza[1] + 1
+                hubo_cambio = True
+
+        elif accion == "ABAJO":
+            if es_posicion_valida(tablero, pieza[0], pieza[1], pieza[2] + 1):
+                pieza[2] = pieza[2] + 1
+                puntaje = puntaje + 1
+                hubo_cambio = True
+
+        elif accion == "ROTAR":
+            forma_rotada = rotar_matriz(pieza[0])
+            # Si al rotar pega contra una pared, intentamos correrla un espacio a la izquierda o derecha
+            if es_posicion_valida(tablero, forma_rotada, pieza[1], pieza[2]):
+                pieza[0] = forma_rotada
+                hubo_cambio = True
+            elif es_posicion_valida(tablero, forma_rotada, pieza[1] - 1, pieza[2]):
+                pieza[0] = forma_rotada
+                pieza[1] = pieza[1] - 1
+                hubo_cambio = True
+            elif es_posicion_valida(tablero, forma_rotada, pieza[1] + 1, pieza[2]):
+                pieza[0] = forma_rotada
+                pieza[1] = pieza[1] + 1
+                hubo_cambio = True
+
+        elif accion == "CAIDA_RAPIDA":
+            # Baja la ficha de golpe hasta el fondo cuando hunden Espacio
+            while es_posicion_valida(tablero, pieza[0], pieza[1], pieza[2] + 1):
+                pieza[2] = pieza[2] + 1
+                puntaje = puntaje + 2
+            ultimo_descenso = 0
+            hubo_cambio = True
+
+        # Gravedad: revisa si ya pasó el tiempo para que la ficha baje sola una fila
+        tiempo_actual = time.time()
+        if tiempo_actual - ultimo_descenso >= velocidad_caida:
+            if es_posicion_valida(tablero, pieza[0], pieza[1], pieza[2] + 1):
+                pieza[2] = pieza[2] + 1
+            else:
+                # Si tocó fondo o cayó encima de otra ficha, la dejamos fija
+                fijar_pieza(tablero, pieza)
+
+                # Llamamos a la recursiva desde la última fila (19) para limpiar líneas completas
+                lineas_borradas = limpiar_filas_recursivo(tablero, FILAS - 1, 0)
+
+                if lineas_borradas > 0:
+                    total_lineas = total_lineas + lineas_borradas
+                    if lineas_borradas == 1:
+                        puntaje = puntaje + (100 * nivel)
+                    elif lineas_borradas == 2:
+                        puntaje = puntaje + (300 * nivel)
+                    elif lineas_borradas == 3:
+                        puntaje = puntaje + (500 * nivel)
+                    else:
+                        puntaje = puntaje + (800 * nivel)
+
+                    # Cada 5 líneas sube de nivel y la ficha cae más rápido (tope mínimo de 0.12s)
+                    nivel = (total_lineas // 5) + 1
+                    velocidad_caida = 0.55 - ((nivel - 1) * 0.05)
+                    if velocidad_caida < 0.12:
+                        velocidad_caida = 0.12
+
+                # Sacamos la siguiente pieza arriba
+                pieza = generar_pieza()
+
+                # Si la ficha nueva nace chocando porque ya se llenó todo hasta arriba, perdiste
+                if not es_posicion_valida(tablero, pieza[0], pieza[1], pieza[2]):
+                    dibujar_juego(tablero, pieza, puntaje, total_lineas, nivel)
+                    juego_activo = False
+
+            ultimo_descenso = tiempo_actual
+            hubo_cambio = True
+
+        time.sleep(0.03)  # Pausa cortica para que la CPU no trabaje al 100%
+
+    # Cuando pierde, mostramos el puntaje final y guardamos el nombre en el .txt
+    print("\n==========================================")
+    print("               GAME OVER                  ")
+    print("   Puntaje final: " + str(puntaje) + " | Lineas: " + str(total_lineas))
+    print("==========================================")
+    nombre_jugador = input("Ingresa tu nombre para guardar el record: ")
+    guardar_record(nombre_jugador, puntaje)
+    print("Record guardado exitosamente!")
+    time.sleep(1.5)
